@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A personal, low-engagement news headline page.">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none';">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#fafaf8">
+  <title>Headline Briefing</title>
+</head>
+
+<body>
+
+  <header>
+    <h1>Headline Briefing</h1>
+    <div class="meta" id="meta">Loading…</div>
+    <div class="errors" id="errors"></div>
+  </header>
+
+  <main id="content">
+    <p class="empty-state">Loading headlines…</p>
+  </main>
+
+  <a class="back-to-top" href="#">↑</a>
+
+  <footer>
+    A personal briefing page, not a news service. Headlines and short summaries are read from each publisher's
+    public RSS feed a few times a day, shown with the publisher's name and the address of the original article, and
+    belong to those publishers. Nothing older than 24 hours is shown, nothing is archived, and if updates stop, the
+    page shows nothing at all once the last headlines are 24 hours old. Sources are listed in the
+    <a href="https://github.com/jack-hallybone/headline-briefing/blob/main/config.toml" target="_blank"
+      rel="noopener noreferrer">config file</a>.
+    <br>
+    <br>
+    Headlines you read are remembered only in your browser, and forgotten once they drop out of the feed.
+    <br>
+    <br>
+    <a href="https://jack-hallybone.github.io/" target="_blank" rel="noopener noreferrer">
+      Made by Jack (and the machines)
+    </a>
+  </footer>
+
+  <script src="app.js"></script>
+
+</body>
+
+</html>

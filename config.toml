@@ -1,0 +1,27 @@
+# Every source uses these unless it sets its own value.
+# Nothing older than 24 hours is ever kept; that limit is fixed in fetch.py.
+[defaults]
+max_items = 10           # cap per source, so one busy feed can't dominate
+order = "feed"           # "feed" keeps the feed's own order; "recent" puts newest first
+summary_word_limit = 40  # summaries are cut to this many words
+
+[[sources]]
+name = "BBC News"
+url = "https://feeds.bbci.co.uk/news/rss.xml"
+
+[[sources]]
+name = "Associated Press (via Google News)"
+url = "https://news.google.com/rss/search?q=site:apnews.com&hl=en-GB&gl=GB&ceid=GB:en"
+
+[[sources]]
+name = "Al Jazeera"
+url = "https://www.aljazeera.com/xml/rss/all.xml"
+
+[[sources]]
+name = "Science News"
+url = "https://www.sciencenews.org/feed"
+
+[[sources]]
+name = "MIT News"
+url = "https://news.mit.edu/rss/feed"
+# e.g. max_items = 5 to override the default for one source

@@ -1,0 +1,202 @@
+:root {
+  --bg: #fafaf8;
+  --ink: #1a1a1a;
+  --ink-soft: #5a5a56;
+  --rule: #ddddd8;
+  --accent: #8a3324;
+  --font-ui: sans-serif;        /* chrome / UI text */
+  --font-body: Georgia, serif;  /* article text */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #18181a;
+    --ink: #ececea;
+    --ink-soft: #9a9a96;
+    --rule: #3a3a3c;
+    --accent: #d98a73;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+/* Smooth jump for the "back to top" link, unless reduced motion is preferred. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+  line-height: 1.45;
+}
+
+/* Chrome / UI text is sans-serif (article text stays serif via the body). */
+.meta,
+.errors,
+.source-label,
+.time-line,
+.empty-state,
+footer,
+.back-to-top {
+  font-family: var(--font-ui);
+}
+
+/* Most chrome text is muted; accent/hover/selected rules below win on specificity. */
+.meta,
+.source-label,
+.time-line,
+.summary,
+.url-display,
+.empty-state,
+footer,
+footer a,
+.back-to-top {
+  color: var(--ink-soft);
+}
+
+header {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+h1 {
+  font-size: 1.4rem;
+  font-weight: normal;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.meta {
+  font-size: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.errors {
+  font-size: 0.75rem;
+  color: var(--accent);
+  margin-top: 0.5rem;
+}
+
+section.group {
+  margin-bottom: 2.25rem;
+}
+
+.source-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.85rem;
+}
+
+details.item {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+details.item:last-child {
+  border-bottom: none;
+}
+
+details.item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.2rem 0.3rem;
+  margin: -0.2rem -0.3rem;
+  border-radius: 3px;
+}
+
+details.item summary::-webkit-details-marker {
+  display: none;
+}
+
+details.item summary:hover {
+  background: var(--rule);
+}
+
+.time-line {
+  font-size: 0.7rem;
+  margin-bottom: 0.25rem;
+}
+
+h3.headline {
+  font-size: 1.05rem;
+  font-weight: normal;
+  margin: 0;
+}
+
+/* Headlines you've already read are clearly faded (hover to restore). */
+details.item.read summary {
+  opacity: 0.45;
+}
+
+details.item.read summary:hover {
+  opacity: 1;
+}
+
+.item-body {
+  padding: 0.6rem 0 0.2rem;
+}
+
+details.item:not([open]) .item-body {
+  display: none;
+}
+
+.summary {
+  font-size: 0.92rem;
+  margin: 0 0 0.6rem;
+}
+
+.url-display {
+  font-family: 'Courier New', monospace;
+  font-size: 0.72rem;
+  opacity: 0.75;
+  word-break: break-all;
+  -webkit-user-select: all;
+  user-select: all;
+  margin: 0;
+  padding: 0;
+}
+
+.empty-state {
+  font-size: 0.9rem;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--ink);
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+
+footer a:hover {
+  color: var(--ink);
+}
+
+.back-to-top {
+  display: block;
+  width: fit-content;
+  margin: 2.5rem auto 0;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.back-to-top:hover {
+  color: var(--ink);
+}
