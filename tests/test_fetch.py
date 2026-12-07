@@ -2,7 +2,11 @@
 import io
 import json
 import sys
+import time
 import unittest
+import urllib.error
+import urllib.request
+from unittest import mock
 from contextlib import redirect_stderr
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
@@ -84,6 +88,52 @@ class FeedTests(unittest.TestCase):
     def test_not_a_feed_is_an_error(self):
         with self.assertRaises(ValueError):
             fetch.items_from_feed(b"<html>nope", SOURCE, DEFAULTS, NOW)
+
+
+class FakeResponse:
+    def __init__(self, chunks=(), delay=0):
+        self.chunks, self.delay = list(chunks), delay
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read1(self, n):
+        time.sleep(self.delay)
+        return self.chunks.pop(0) if self.chunks else b""
+
+
+class DownloadTests(unittest.TestCase):
+    def fetch_with(self, response):
+        opener = mock.Mock(open=mock.Mock(return_value=response))
+        with mock.patch.object(fetch, "OPENER", opener):
+            return fetch.fetch_bytes("https://example.com/feed")
+
+    def test_reads_whole_body(self):
+        self.assertEqual(self.fetch_with(FakeResponse([b"ab", b"cd"])), b"abcd")
+
+    def test_size_cap(self):
+        with mock.patch.object(fetch, "MAX_RESPONSE_BYTES", 3), self.assertRaises(ValueError):
+            self.fetch_with(FakeResponse([b"ab", b"cd"]))
+
+    def test_slow_server_stopped_by_total_time_limit(self):
+        start = time.monotonic()
+        with mock.patch.object(fetch, "FETCH_TIMEOUT_SECONDS", 0.2), self.assertRaises(TimeoutError):
+            self.fetch_with(FakeResponse([b"a"] * 100, delay=0.05))
+        self.assertLess(time.monotonic() - start, 1)
+
+    def test_http_feed_refused(self):
+        with self.assertRaises(ValueError):
+            fetch.fetch_bytes("http://example.com/feed")
+
+    def test_redirect_to_http_refused(self):
+        handler = fetch.HttpsOnlyRedirects()
+        request = urllib.request.Request("https://example.com/feed")
+        with self.assertRaises(urllib.error.HTTPError):
+            handler.redirect_request(request, None, 302, "Found", {}, "http://example.com/feed")
+        self.assertIsNotNone(handler.redirect_request(request, None, 302, "Found", {}, "https://example.org/feed"))
 
 
 class BuildTests(unittest.TestCase):

@@ -13,9 +13,10 @@ import argparse
 import hashlib
 import json
 import re
+import signal
 import sys
-import time
 import tomllib
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from html import unescape
@@ -62,20 +63,43 @@ def published_at(entry) -> datetime | None:
     return None
 
 
+class HttpsOnlyRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to another https address."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.lower().startswith("https://"):
+            raise urllib.error.HTTPError(newurl, code, "refused redirect away from https", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(HttpsOnlyRedirects)
+
+
+def _too_slow(signum, frame):
+    raise TimeoutError(f"download took over {FETCH_TIMEOUT_SECONDS}s")
+
+
 def fetch_bytes(url: str) -> bytes:
-    """Download with a total time limit and a size cap."""
-    deadline = time.monotonic() + FETCH_TIMEOUT_SECONDS
+    """Download an https feed with a size cap and a hard limit on the whole
+    request (connect, headers, every redirect and the body), so a server that
+    drips data slowly can't hold the run."""
+    if not url.lower().startswith("https://"):
+        raise ValueError("only https feeds are fetched")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
-        chunks, total = [], 0
-        while chunk := response.read(65536):
-            total += len(chunk)
-            if total > MAX_RESPONSE_BYTES:
-                raise ValueError("response too large")
-            if time.monotonic() > deadline:
-                raise TimeoutError("download too slow")
-            chunks.append(chunk)
-    return b"".join(chunks)
+    previous = signal.signal(signal.SIGALRM, _too_slow)
+    signal.setitimer(signal.ITIMER_REAL, FETCH_TIMEOUT_SECONDS)
+    try:
+        with OPENER.open(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
+            chunks, total = [], 0
+            while chunk := response.read1(65536):
+                total += len(chunk)
+                if total > MAX_RESPONSE_BYTES:
+                    raise ValueError("response too large")
+                chunks.append(chunk)
+        return b"".join(chunks)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def settings_for(source: dict, defaults: dict) -> dict:

@@ -147,9 +147,13 @@ async function load() {
 
 // The previous version installed a service worker and kept copies of the page
 // and its data in the browser. Remove both, so nothing old lingers on devices.
+// Only this app's own: every project on this github.io address shares one origin.
+const APP_SCOPE = new URL('./', location.href).href;
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations()
-    .then((registrations) => registrations.forEach((r) => r.unregister()))
+    .then((registrations) => registrations
+      .filter((r) => r.scope.startsWith(APP_SCOPE))
+      .forEach((r) => r.unregister()))
     .catch(() => {});
 }
 if ('caches' in window) {
